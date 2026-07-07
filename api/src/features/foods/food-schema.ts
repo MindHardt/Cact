@@ -20,8 +20,10 @@ export const foods = pgTable('foods', {
             sql`UPPER(${foods.name} || ' ' || COALESCE(${foods.description}, ''))`),
     units: jsonb('units').$type<FoodUnit[]>().notNull(),
     imageId: uuid('image_id').references(() => uploads.id),
+    barcode: text('barcode'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow().$onUpdate(() => new Date())
 }, table => [
-    index('foods_tags_idx').on(table.tags)
+    index('foods_tags_idx').on(table.tags),
+    index('foods_barcode_idx').on(table.barcode)
 ]);

@@ -12,7 +12,8 @@ export const zPostFoodJson = zFood.pick({
     description: true,
     facts: true,
     imageId: true,
-    units: true
+    units: true,
+    barcode: true
 });
 
 export const postFoodHandler = async ({ json, c } : {

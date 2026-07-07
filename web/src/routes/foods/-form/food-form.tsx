@@ -1,20 +1,22 @@
 import { z } from "zod";
 import { useForm } from "@tanstack/react-form";
-import { Button, ButtonGroup, Input, Spinner, Surface, TextArea } from "@heroui/react";
+import { Button, ButtonGroup, Input, InputGroup, Spinner, Surface, TextArea } from "@heroui/react";
 import InputFoodImage from "./input-food-image.tsx";
 import InputNutritionalFact from "#/components/input-nutritional-fact.tsx";
 import { api } from "#/api.ts";
 import { zFood, type Food } from "cact-shared/zFood.js";
 import { zUpload } from "cact-shared/zUpload.js";
 import { useNavigate } from "@tanstack/react-router";
-import { Plus, Trash } from "lucide-react";
+import { Barcode, Plus, Trash } from "lucide-react";
 import InputUnit from "./input-unit.tsx";
+import BarcodeModal from "../-barcode/-barcode-modal.tsx";
 
 const zValidator = zFood.pick({
     name: true,
     description: true,
     facts: true,
-    units: true
+    units: true,
+    barcode: true
 }).extend({
     image: z.union([z.file(), z.uuid()]).nullable()
 });
@@ -32,7 +34,8 @@ const emptyForm: ValidForm = {
         name: '100 грамм',
         multiplier: 1
     }],
-    image: null
+    image: null,
+    barcode: null
 }
 
 export default function FoodForm({ food, readonly }: {
@@ -64,8 +67,7 @@ export default function FoodForm({ food, readonly }: {
             const { id } = await (food
                 ? api.foods[':id'].$patch({ param: { id: food.id }, json })
                 : api.foods.$post({ json })
-            ).then(x => x.json()).then(x => zFood.parse(x))
-            form.reset();
+            ).then(x => x.json()).then(x => zFood.parse(x));
             await navigate({ to: '/foods/$id', params: { id } })
         }
     });
@@ -94,6 +96,28 @@ export default function FoodForm({ food, readonly }: {
                             value={field.state.value}
                             onChange={e => field.handleChange(e.target.value)}
                         />
+                    )}
+                </form.Field>
+                <form.Field name='barcode'>
+                    {field => (
+                        <InputGroup>
+                            <InputGroup.Prefix>
+                                <Barcode />
+                            </InputGroup.Prefix>
+                            <InputGroup.Input
+                                value={field.state.value ?? ''}
+                                placeholder="Штрих-код"
+                                readOnly
+                            />
+                            {!readonly && (
+                                <InputGroup.Suffix>
+                                    <BarcodeModal onRead={x => field.handleChange(x)} />
+                                    <Button variant='danger-soft' size='sm' onClick={() => field.handleChange(null)}>
+                                        <Trash />
+                                    </Button>
+                                </InputGroup.Suffix>
+                            )}
+                        </InputGroup>
                     )}
                 </form.Field>
                 <form.Field name='description'>

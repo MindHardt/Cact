@@ -32,6 +32,7 @@
     "cact-shared": "workspace:^",
     "date-fns": "^4.1.0",
     "hono": "^4.12.18",
+    "html5-qrcode": "^2.3.8",
     "lucide-react": "^0.545.0",
     "pocketbase": "^0.26.8",
     "react": "^19.2.0",

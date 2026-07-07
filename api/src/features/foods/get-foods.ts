@@ -10,7 +10,8 @@ import type { HonoType } from "../../index.js";
 
 export const zListFoodsQuery = zPaginatedRequest.extend({
     search: z.string().optional(),
-    mine: zQueryBool.optional()
+    mine: zQueryBool.optional(),
+    barcode: z.string().optional()
 })
 
 export const getFoodsHandler = async ({ c, query } : {
@@ -19,10 +20,11 @@ export const getFoodsHandler = async ({ c, query } : {
 }) => {
 
     const userId = c.get('user')?.id
-    const { skip, take, search, mine } = query;
+    const { skip, take, search, mine, barcode } = query;
     const filter = and(
         search ? ilike(foods.tags, `%${search.toUpperCase()}%`) : undefined,
-        (mine && userId) ? eq(foods.authorId, userId) : undefined
+        (mine && userId) ? eq(foods.authorId, userId) : undefined,
+        (barcode && barcode.length > 0) ? eq(foods.barcode, barcode) : undefined
     );
 
     const data = await db

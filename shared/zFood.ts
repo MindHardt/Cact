@@ -19,6 +19,7 @@ export const zFood = z.object({
     authorId: zUserId.nullable(),
     imageId: zUploadId.nullable(),
     units: z.array(zUnit).nonempty(),
+    barcode: z.string().nullable(),
     createdAt: zDatetime,
     updatedAt: zDatetime
 });

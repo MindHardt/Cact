@@ -3,27 +3,29 @@ import { z } from "zod";
 import FoodCard from "#/components/food-card.tsx";
 import NothingFound from "#/components/nothing-found.tsx";
 import { useDebouncer } from "@tanstack/react-pacer";
-import { Button, InputGroup, Pagination } from "@heroui/react";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, LoaderCircle, Lock, Plus, Search } from "lucide-react";
+import { Button, Chip, InputGroup, Pagination, Surface } from "@heroui/react";
+import { Barcode, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, LoaderCircle, Lock, Plus, Search, X } from "lucide-react";
 import { api } from "#/api.ts";
 import { pagination, zPaginatedResponse } from "cact-shared/pagination.js";
 import { zFood } from "cact-shared/zFood.js";
 import { RootRoute } from '../__root';
+import BarcodeModal from './-barcode/-barcode-modal';
 
 const zSearch = z.object({
     page: z.number().positive().default(1),
-    q: z.string().optional().transform(x => x && x.length > 0 ? x : undefined)
+    q: z.string().optional().transform(x => x && x.length > 0 ? x : undefined),
+    barcode: z.string().optional()
 });
 const PAGE_SIZE = 12;
 
 export const Route = createFileRoute('/foods/')({
     component: RouteComponent,
     validateSearch: zSearch,
-    loaderDeps: ({ search: { page, q } }) => ({ page, q }),
-    loader: async ({ deps: { page, q } }) => ({
+    loaderDeps: ({ search: { page, q, barcode } }) => ({ page, q, barcode }),
+    loader: async ({ deps: { page, q, barcode } }) => ({
         foods: await api.foods.$get({
             query: {
-                search: q, ...pagination(page, PAGE_SIZE)
+                search: q, barcode, ...pagination(page, PAGE_SIZE)
             }
         })
             .then(x => x.json())
@@ -36,7 +38,7 @@ function RouteComponent() {
     const navigate = useNavigate({ from: '/foods/' });
     const { user } = RootRoute.useRouteContext();
     const { foods } = Route.useLoaderData();
-    const { q, page } = Route.useSearch();
+    const { q, page, barcode } = Route.useSearch();
     const routerState = useRouterState();
     const setQ = useDebouncer(
         async (q: string) => await navigate({ to: '/foods', search: prev => ({ ...prev, q, page: 1 }) }),
@@ -53,6 +55,7 @@ function RouteComponent() {
             />
             <InputGroup.Suffix className='gap-2'>
                 <span className='text-muted'>{foods.total}</span>
+                <BarcodeModal onRead={(x) => navigate({ to: '/foods', search: prev => ({ ...prev, barcode: x }) })} />
                 <Button size='sm' variant='secondary' onClick={() => setQ.flush()}>
                     {routerState.isLoading ? <LoaderCircle className='size-4 animate-spin' /> : <Search className='size-4' />}
                 </Button>
@@ -69,6 +72,17 @@ function RouteComponent() {
                 )}
             </InputGroup.Suffix>
         </InputGroup>
+        <div className='flex flex-row gap-2 flex-wrap'>
+            {barcode && barcode.length > 0 && (
+                <Surface className='flex flex-row gap-1 rounded-full ps-2 items-center'>
+                    <Barcode />
+                    {barcode}
+                    <Button variant='ghost' isIconOnly onClick={() => navigate({ to: '/foods', search: prev => ({ ...prev, barcode: undefined }) })}>
+                        <X />
+                    </Button>
+                </Surface>
+            )}
+        </div>
         {foods.total === 0 ? (
             <NothingFound />
         ) : (

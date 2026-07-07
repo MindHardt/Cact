@@ -16,7 +16,8 @@ export const zPatchFoodJson = zFood.pick({
     description: true,
     facts: true,
     imageId: true,
-    units: true
+    units: true,
+    barcode: true
 }).partial();
 
 export async function patchFoodHandler({ c, params, json } : {

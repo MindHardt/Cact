@@ -57,6 +57,13 @@
       "when": 1780400992636,
       "tag": "0007_added-meal-names",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1783455938233,
+      "tag": "0008_added-food-barcodes",
+      "breakpoints": true
     }
   ]
 }
