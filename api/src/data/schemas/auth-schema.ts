@@ -1,6 +1,6 @@
-import { relations } from "drizzle-orm";
+import { defineRelations } from "drizzle-orm";
 import { pgTable, text, timestamp, boolean, index, uuid } from "drizzle-orm/pg-core";
-import {uuidv7} from "uuidv7";
+import { uuidv7 } from "uuidv7";
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().$default(() => uuidv7()),
@@ -74,21 +74,21 @@ export const verifications = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
-export const userRelations = relations(users, ({ many }) => ({
-  sessions: many(sessions),
-  accounts: many(accounts),
-}));
-
-export const sessionRelations = relations(sessions, ({ one }) => ({
-  user: one(users, {
-    fields: [sessions.userId],
-    references: [users.id],
-  }),
-}));
-
-export const accountRelations = relations(accounts, ({ one }) => ({
-  user: one(users, {
-    fields: [accounts.userId],
-    references: [users.id],
-  }),
+export const relations = defineRelations({ users, sessions, accounts, verifications }, r => ({
+  accounts: {
+    user: r.one.users({
+      from: r.accounts.userId,
+      to: r.users.id
+    }),
+  },
+  users: {
+    accounts: r.many.accounts(),
+    sessions: r.many.sessions()
+  },
+  sessions: {
+    users: r.one.users({
+      from: r.sessions.userId,
+      to: r.users.id
+    })
+  }
 }));

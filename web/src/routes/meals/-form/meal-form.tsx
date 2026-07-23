@@ -66,7 +66,7 @@ export default function MealForm({ meal }: {
                 await api.meals[':id'].$patch({ param: { id: meal.id }, json });
                 router.history.back();
             } else {
-                await api.meals.$post({ json });
+                await api.meals.$post({ json: { ...json, aiPromptIds: [] } });
                 router.navigate({ to: '/meals' })
             }
         }

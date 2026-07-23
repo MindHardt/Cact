@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import {z} from "zod";
-import * as authSchema from "./schemas/auth-schema.js";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import * as path from "node:path";
+import { relations } from './schemas/relations.js';
 
 export const { DATABASE_URL, DATABASE_MIGRATIONS_FOLDER } = z.object({
     DATABASE_URL: z.string().nonempty(),
@@ -12,9 +12,7 @@ export const { DATABASE_URL, DATABASE_MIGRATIONS_FOLDER } = z.object({
 
 export const db = drizzle(DATABASE_URL, {
     logger: true,
-    schema: {
-        ...authSchema
-    }
+    relations
 });
 
 export async function autoMigrate() {

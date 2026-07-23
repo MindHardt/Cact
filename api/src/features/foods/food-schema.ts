@@ -1,7 +1,7 @@
 import {index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 import { users } from "../../data/schemas/auth-schema.js";
-import {sql, type SQL } from "drizzle-orm";
+import {defineRelations, sql, type SQL } from "drizzle-orm";
 import {uploads} from "../uploads/upload-schema.js";
 import type {FoodUnit} from "cact-shared/zFood.js";
 import type { NutritionalFacts } from "cact-shared/zNutritionalFacts.js";
@@ -27,3 +27,16 @@ export const foods = pgTable('foods', {
     index('foods_tags_idx').on(table.tags),
     index('foods_barcode_idx').on(table.barcode)
 ]);
+
+export const foodRelations = defineRelations({ foods, users }, r => ({
+    foods: {
+        users: r.one.users({
+            from: r.foods.authorId,
+            to: r.users.id,
+            optional: true
+        })
+    },
+    users: {
+        foods: r.many.foods()
+    }
+}))

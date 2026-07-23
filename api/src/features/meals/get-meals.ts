@@ -6,6 +6,7 @@ import {db} from "../../data/db.js";
 import {meals} from "./meal-schema.js";
 import {and, eq, lte, gte, count, ilike, sql} from "drizzle-orm";
 import { zMeal } from "cact-shared/zMeal.js";
+import { mapResponse } from "../../infra/map-response.js";
 
 
 export const zGetMealsQuery = zPaginatedRequest.extend({
@@ -41,5 +42,5 @@ export async function getMealsHandler({ query, c } : {
         .offset(skip)
         .limit(take);
 
-    return c.json(zGetMealsResponse.parse({ total, data }));
+    return c.json(mapResponse(zGetMealsResponse, { total, data }));
 }

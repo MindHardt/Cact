@@ -4,7 +4,8 @@ import type {HonoType} from "../../index.js";
 import {db} from "../../data/db.js";
 import {meals} from "./meal-schema.js";
 import {eq} from "drizzle-orm";
-import { zMeal } from "cact-shared/zMeal.js";
+import { zMeal, zMealWithPrompts } from "cact-shared/zMeal.js";
+import { mapResponse } from "../../infra/map-response.js";
 
 
 export const zGetMealParams = z.object({
@@ -18,13 +19,17 @@ export async function getMealHandler({ c, params } : {
 
     const userId = c.get('user')!.id;
 
-    const [meal] = await db
-        .select()
-        .from(meals)
-        .where(eq(meals.id, params.id));
+    const meal = await db.query.meals.findFirst({
+        with: {
+            aiPrompts: true
+        },
+        where: {
+            id: params.id
+        }
+    });
     if (!meal || meal.userId !== userId) {
         return c.body(null, { status: 404 });
     }
 
-    return c.json(zMeal.parse(meal));
+    return c.json(mapResponse(zMealWithPrompts, meal));
 }

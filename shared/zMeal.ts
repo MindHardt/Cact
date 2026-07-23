@@ -1,7 +1,8 @@
 import {z} from "zod";
 import {zFood, zUnit} from "./zFood.js";
 import {zDatetime, zUserId} from "./extras.js";
-import { zNutritionalFact, zNutritionalFacts } from "./zNutritionalFacts.js";
+import { zNutritionalAndEnergyFacts } from "./zNutritionalFacts.js";
+import { zAiPrompt } from "./zAiPrompt.js";
 
 export const zFoodPortion = z.object({
     food: zFood,
@@ -18,9 +19,12 @@ export const zMeal = z.object({
     name: z.string().nullable(),
     note: z.string().nullable(),
     portions: z.array(zFoodPortion),
-    nutrition: zNutritionalFacts.extend({
-        calories: zNutritionalFact
-    }),
+    nutrition: zNutritionalAndEnergyFacts,
     userId: zUserId
 });
+export const zMealWithPrompts = zMeal.extend({
+    aiPrompts: z.array(zAiPrompt)
+})
+
 export type Meal = z.infer<typeof zMeal>;
+export type MealWithPrompts = z.infer<typeof zMealWithPrompts>;
